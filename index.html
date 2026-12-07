@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Training Calculator — Anime Fighting Simulator OG</title>
+<meta name="description" content="How long to reach a stat or Yen goal in Anime Fighting Simulator OG, boosts and weekend included.">
+<meta name="theme-color" content="#141414">
+<link rel="icon" href="assets/logo-afs-og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;1,600;1,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fond: #141414;
+    --plaque: #1f1f1f;
+    --plaque-2: #282828;
+    --contour: #0a0a0a;
+    --trait: #3a3a3a;
+    --texte: #ecebe8;
+    --doux: #a3a19c;
+    --rouge: #b3302b;
+    --rouge-fonce: #6e1a17;
+    --or: #f5b011;
+    --orange: #e1492f;
+    --soleil: linear-gradient(180deg, #f5b011 0%, #f08a1f 55%, #e1492f 100%);
+    --titre: "Chakra Petch", "Arial Narrow", sans-serif;
+    --corps: "Inter", system-ui, sans-serif;
+    --chiffres: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: var(--fond); color: var(--texte);
+    font: 15px/1.45 var(--corps);
+    padding: max(14px, env(safe-area-inset-top)) 14px 40px;
+  }
+  .page { max-width: 620px; margin: 0 auto; }
+
+  /* En-tête : logo + traits de vitesse */
+  header { position: relative; display: flex; flex-direction: column; align-items: center; padding: 6px 0 10px; }
+  header img { width: min(260px, 70vw); height: auto; display: block; }
+  header h1 {
+    margin: 6px 0 0; font: italic 700 15px/1 var(--titre); letter-spacing: .14em; text-transform: uppercase; color: var(--doux);
+  }
+  .actualiser {
+    position: absolute; top: 4px; right: 0;
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 2px solid var(--contour); background: var(--plaque); color: var(--doux);
+    font-size: 20px; line-height: 1; cursor: pointer;
+  }
+  .actualiser:hover { color: var(--texte); background: var(--plaque-2); }
+  .actualiser.tourne { animation: tour .5s ease-out; }
+  @keyframes tour { to { transform: rotate(360deg); } }
+
+  /* Onglets façon bandeau « SIMULATOR » */
+  .onglets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 6px 16px; }
+  .onglets button {
+    font: italic 700 17px/1 var(--titre); letter-spacing: .08em; text-transform: uppercase;
+    padding: 12px 0; border: 2px solid var(--contour); cursor: pointer;
+    background: var(--plaque); color: var(--doux);
+    transform: skewX(-14deg);
+  }
+  .onglets button > span { display: inline-block; transform: skewX(14deg); }
+  .onglets button[aria-selected="true"] { background: var(--rouge); color: #fff; }
+
+  /* Cartes cerclées de noir, titre en bande rouge inclinée */
+  .carte {
+    background: var(--plaque); border: 3px solid var(--contour); border-radius: 10px;
+    padding: 14px 14px 16px; margin-bottom: 14px;
+  }
+  .carte h2 {
+    display: inline-block; margin: -2px 0 12px; padding: 4px 14px 4px 12px;
+    font: italic 700 14px/1.2 var(--titre); letter-spacing: .1em; text-transform: uppercase;
+    background: var(--rouge); color: #fff; transform: skewX(-14deg);
+  }
+  .carte h2 > span { display: inline-block; transform: skewX(14deg); }
+
+  /* Sélecteur de stat */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .stats button {
+    font: italic 700 14px/1 var(--titre); letter-spacing: .04em;
+    padding: 11px 0; border: 2px solid var(--contour); border-radius: 6px;
+    background: var(--plaque-2); color: var(--doux); cursor: pointer;
+  }
+  .stats button[aria-pressed="true"] { background: var(--soleil); color: #1a0d05; }
+  .zone { display: flex; gap: 6px; margin-top: 10px; }
+  .zone[hidden] { display: none; }
+  .zone label {
+    flex: 1; text-align: center; padding: 9px 6px; border-radius: 6px; cursor: pointer;
+    border: 2px solid var(--contour); background: var(--plaque-2); color: var(--doux); font-size: 13.5px;
+  }
+  .zone input { position: absolute; opacity: 0; pointer-events: none; }
+  .zone label:has(input:checked) { background: var(--rouge-fonce); color: #fff; border-color: var(--rouge); }
+  .tpm { margin-top: 10px; color: var(--doux); font-size: 13px; }
+  .tpm b { font-family: var(--chiffres); color: var(--texte); font-weight: 500; }
+
+  /* Champs */
+  .champ { margin-bottom: 11px; }
+  .champ:last-child { margin-bottom: 0; }
+  .champ > label { display: block; font-size: 13px; color: var(--doux); margin-bottom: 4px; }
+  .champ input[type="text"] {
+    width: 100%; padding: 10px 12px; border-radius: 6px;
+    border: 2px solid var(--contour); background: #111; color: var(--texte);
+    font: 500 16px/1.2 var(--chiffres);
+  }
+  .champ input[type="text"]:focus { outline: none; border-color: var(--or); }
+  .champ input.invalide { border-color: var(--orange); }
+  .erreur { color: #f07a5e; font-size: 12.5px; margin-top: 4px; min-height: 0; }
+  .erreur:empty { display: none; }
+  .apercu { color: var(--doux); font-size: 12.5px; margin-top: 4px; font-family: var(--chiffres); }
+  .apercu:empty { display: none; }
+  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* Interrupteurs et boosts */
+  .ligne-boost { display: grid; grid-template-columns: 1fr 130px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--trait); }
+  .ligne-boost:first-of-type { border-top: 0; padding-top: 0; }
+  .case { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+  .case input { width: 20px; height: 20px; accent-color: var(--rouge); margin: 0; }
+  .case small { color: var(--doux); font-family: var(--chiffres); }
+  .ligne-boost input[type="text"] {
+    width: 100%; padding: 8px 10px; border-radius: 6px; border: 2px solid var(--contour);
+    background: #111; color: var(--texte); font: 500 15px/1.2 var(--chiffres);
+  }
+  .ligne-boost input[type="text"]:disabled { opacity: .35; }
+  .ligne-boost .fin { grid-column: 1 / -1; color: var(--doux); font-size: 12.5px; margin-top: -2px; }
+  .ligne-boost .fin:empty { display: none; }
+  .repli[hidden] { display: none; }
+  .repli { margin-top: 12px; }
+
+  .bandeau {
+    margin-top: 12px; padding: 9px 12px; border-radius: 6px; font-size: 13.5px;
+    background: #2a2116; border-left: 4px solid var(--or); color: #f3dfb6;
+  }
+  .bandeau.inactif { background: var(--plaque-2); border-left-color: var(--trait); color: var(--doux); }
+
+  /* Bouton principal : dégradé du soleil, mat */
+  .calculer {
+    width: 100%; padding: 14px; margin: 2px 0 14px; cursor: pointer;
+    font: italic 700 19px/1 var(--titre); letter-spacing: .12em; text-transform: uppercase;
+    color: #1a0d05; background: var(--soleil); border: 3px solid var(--contour); border-radius: 10px;
+  }
+  .calculer:active { transform: translateY(1px); }
+
+  /* Résultats */
+  .resultat[hidden] { display: none; }
+  .duree { text-align: center; padding: 4px 0 10px; }
+  .duree .libelle { color: var(--doux); font-size: 13px; }
+  .duree .valeur { font: 700 38px/1.1 var(--chiffres); color: var(--or); margin: 4px 0; }
+  .duree .quand { font-size: 14px; }
+  .barre { height: 12px; border-radius: 6px; background: #111; border: 2px solid var(--contour); overflow: hidden; }
+  .barre > div { height: 100%; background: var(--soleil); }
+  .barre-txt { display: flex; justify-content: space-between; font: 500 12px var(--chiffres); color: var(--doux); margin-top: 4px; }
+  .boites { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .boite { background: var(--plaque-2); border: 2px solid var(--contour); border-radius: 8px; padding: 9px 10px; }
+  .boite .l { font-size: 12px; color: var(--doux); }
+  .boite .v { font: 700 18px/1.25 var(--chiffres); margin-top: 2px; word-break: break-all; }
+  .chrono { list-style: none; margin: 14px 0 0; padding: 0; }
+  .chrono li { display: grid; grid-template-columns: 96px 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--trait); font-size: 13.5px; }
+  .chrono .t { font: 500 12.5px/1.35 var(--chiffres); color: var(--or); }
+  .chrono .t small { display: block; color: var(--doux); }
+  .chrono .d small { display: block; color: var(--doux); font-family: var(--chiffres); font-size: 12.5px; }
+  .chrono-titre { margin: 16px 0 0; font: italic 700 13px var(--titre); letter-spacing: .1em; text-transform: uppercase; color: var(--doux); }
+  .chrono-titre[hidden] { display: none; }
+  .note { color: var(--doux); font-size: 12.5px; margin: 10px 0 0; }
+
+  .panneau[hidden] { display: none; }
+  .vide { color: var(--doux); text-align: center; padding: 28px 10px; font-size: 14px; }
+  @media (min-width: 1100px) {
+    .page { max-width: 1080px; }
+    header, .onglets { max-width: 620px; margin-left: auto; margin-right: auto; }
+    .panneau:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; align-items: start; }
+    .panneau > .saisie { grid-column: 1; }
+    .panneau > .sortie { grid-column: 2; grid-row: 1; position: sticky; top: 14px; }
+  }
+  @media (max-width: 1099px) { .sortie .vide { display: none; } }
+  footer { text-align: center; color: #6d6b67; font-size: 12px; margin-top: 18px; }
+
+  @media (max-width: 420px) {
+    body { font-size: 14.5px; padding-left: 10px; padding-right: 10px; }
+    .carte { padding: 12px 11px 14px; }
+    .ligne-boost { grid-template-columns: 1fr 112px; }
+    .duree .valeur { font-size: 32px; }
+    .boite .v { font-size: 16px; }
+    .chrono li { grid-template-columns: 84px 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .actualiser.tourne { animation: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <img src="assets/logo-afs-og.png" width="538" height="311" alt="Anime Fighting Simulator">
+    <h1>Training calculator</h1>
+    <button class="actualiser" id="actualiser" type="button" title="Recalculate at the current time (F5)" aria-label="Recalculate at the current time">↻</button>
+  </header>
+
+  <div class="onglets" role="tablist">
+    <button role="tab" id="tab-stats" aria-selected="true" aria-controls="panneau-stats"><span>Stats</span></button>
+    <button role="tab" id="tab-yens" aria-selected="false" aria-controls="panneau-yens"><span>Yen</span></button>
+  </div>
+
+  <!-- ===================== STATS ===================== -->
+  <section class="panneau" id="panneau-stats" role="tabpanel" aria-labelledby="tab-stats">
+   <div class="saisie">
+    <div class="carte">
+      <h2><span>Stat</span></h2>
+      <div class="stats" id="stats">
+        <button type="button" data-stat="str" aria-pressed="true">Strength</button>
+        <button type="button" data-stat="dur" aria-pressed="false">Durability</button>
+        <button type="button" data-stat="cha" aria-pressed="false">Chakra</button>
+        <button type="button" data-stat="swd" aria-pressed="false">Sword</button>
+      </div>
+      <div class="zone" id="zone-dur" hidden>
+        <label><input type="radio" name="zone" value="zone" checked>Durability zone</label>
+        <label><input type="radio" name="zone" value="hors">Outside a zone</label>
+      </div>
+      <div class="tpm" id="tpm-info"></div>
+    </div>
+
+    <div class="carte">
+      <h2><span>In-game values</span></h2>
+      <div class="deux">
+        <div class="champ">
+          <label for="s-actuel">Current</label>
+          <input type="text" id="s-actuel" inputmode="decimal" autocomplete="off" placeholder="1.25T">
+          <div class="apercu" id="s-actuel-ap"></div><div class="erreur" id="s-actuel-err"></div>
+        </div>
+        <div class="champ">
+          <label for="s-cible">Goal</label>
+          <input type="text" id="s-cible" inputmode="decimal" autocomplete="off" placeholder="10T">
+          <div class="apercu" id="s-cible-ap"></div><div class="erreur" id="s-cible-err"></div>
+        </div>
+      </div>
+      <div class="champ">
+        <label for="s-tick">Gain per tick (the “+…” shown in game)</label>
+        <input type="text" id="s-tick" inputmode="decimal" autocomplete="off" placeholder="5,677B">
+        <div class="apercu" id="s-tick-ap"></div><div class="erreur" id="s-tick-err"></div>
+      </div>
+
+      <div class="ligne-boost" style="border-top:1px solid var(--trait); padding-top:10px; margin-top:4px">
+        <label class="case"><input type="checkbox" id="champ-on">Champion</label>
+      </div>
+      <div class="repli" id="champ-bloc" hidden>
+        <div class="champ">
+          <label for="s-champ">Champion gain per tick</label>
+          <input type="text" id="s-champ" inputmode="decimal" autocomplete="off" placeholder="1.2B">
+          <div class="apercu" id="s-champ-ap"></div><div class="erreur" id="s-champ-err"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="carte">
+      <h2><span>Active boosts</span></h2>
+      <div class="ligne-boost">
+        <label class="case"><input type="checkbox" id="b-personal">Personal Boost <small>x1.5</small></label>
+        <input type="text" id="b-personal-t" placeholder="1h 10m" aria-label="Personal Boost time left" disabled>
+        <div class="fin" id="b-personal-fin"></div>
+      </div>
+      <div class="ligne-boost">
+        <label class="case"><input type="checkbox" id="b-server">Server Boost <small>x1.5</small></label>
+        <input type="text" id="b-server-t" placeholder="25m" aria-label="Server Boost time left" disabled>
+        <div class="fin" id="b-server-fin"></div>
+      </div>
+      <div class="bandeau" id="bandeau-weekend"></div>
+    </div>
+
+    <button class="calculer" type="button" id="calc-stats">Calculate</button>
+   </div>
+   <div class="sortie">
+    <div class="carte vide" id="vide-stats">Your result will show up here.</div>
+    <div class="carte resultat" id="res-stats" hidden aria-live="polite"></div>
+   </div>
+  </section>
+
+  <!-- ===================== YENS ===================== -->
+  <section class="panneau" id="panneau-yens" role="tabpanel" aria-labelledby="tab-yens" hidden>
+   <div class="saisie">
+    <div class="carte">
+      <h2><span>Yen</span></h2>
+      <div class="champ">
+        <label for="y-taux">Yen per minute</label>
+        <input type="text" id="y-taux" inputmode="decimal" autocomplete="off" placeholder="120K">
+        <div class="apercu" id="y-taux-ap"></div><div class="erreur" id="y-taux-err"></div>
+      </div>
+      <div class="deux">
+        <div class="champ">
+          <label for="y-actuel">Current</label>
+          <input type="text" id="y-actuel" inputmode="decimal" autocomplete="off" placeholder="5.409M">
+          <div class="apercu" id="y-actuel-ap"></div><div class="erreur" id="y-actuel-err"></div>
+        </div>
+        <div class="champ">
+          <label for="y-cible">Goal</label>
+          <input type="text" id="y-cible" inputmode="decimal" autocomplete="off" placeholder="50M">
+          <div class="apercu" id="y-cible-ap"></div><div class="erreur" id="y-cible-err"></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="calculer" type="button" id="calc-yens">Calculate</button>
+   </div>
+   <div class="sortie">
+    <div class="carte vide" id="vide-yens">Your result will show up here.</div>
+    <div class="carte resultat" id="res-yens" hidden aria-live="polite"></div>
+   </div>
+  </section>
+
+  <footer>Unofficial fan tool · times shown in your time zone</footer>
+</div>
+
+<script>
+"use strict";
+
+/* ---------- Réglages du jeu (Anime Fighting Simulator OG) ---------- */
+const TPM = { str: 75, cha: 49, swd: 75, dur: { hors: 75, zone: 30 } };
+const TPM_CHAMPION = 16;
+const BOOSTS = {
+  personal: { nom: "Personal Boost", facteur: 1.5 },
+  server:   { nom: "Server Boost",   facteur: 1.5 },
+};
+// Événement RERELEASE (stats seulement) : x5 en semaine, x10 le weekend (donc x2 à chaque bascule),
+// du samedi 01:00 au lundi 01:00, heure de Paris. Fin de l'événement : inconnue pour l'instant.
+const EVT = { semaine: 5, weekend: 10 };
+const WEEKEND = { facteur: EVT.weekend / EVT.semaine, fuseau: "Europe/Paris", debut: { jour: 6, heure: 1 }, fin: { jour: 1, heure: 1 } };
+const FIN_EVENEMENT = null; // Date à renseigner quand elle sera connue, ex. new Date("2026-12-14T01:00:00+01:00")
+const NOMS_STATS = { str: "Strength", dur: "Durability", cha: "Chakra", swd: "Sword" };
+
+/* ---------- Nombres du jeu ---------- */
+const SUFFIXES = ["K", "M", "B", "T", "QD", "QN", "SX", "SP", "OC", "N", "DE", "UD", "DD"];
+const MULT = Object.fromEntries(SUFFIXES.map((s, i) => [s, 10 ** (3 * (i + 1))]));
+const RE_VAL = new RegExp("^(\\d+(?:\\.\\d+)?)(" + SUFFIXES.join("|") + ")?$");
+
+function parseVal(txt) {
+  const s = String(txt).trim().toUpperCase().replace(/\s+/g, "").replace(/^\+/, "").replace(",", ".");
+  if (!s) return null;
+  const m = s.match(RE_VAL);
+  if (!m) return null;
+  return parseFloat(m[1]) * (m[2] ? MULT[m[2]] : 1);
+}
+
+function formatVal(v) {
+  if (!isFinite(v)) return "∞";
+  if (v < 1000) return trimZeros(v.toFixed(v < 10 ? 2 : v < 100 ? 1 : 0));
+  let suf = SUFFIXES[0];
+  for (const s of SUFFIXES) if (v >= MULT[s]) suf = s;
+  const n = v / MULT[suf];
+  return trimZeros(n.toFixed(n < 10 ? 3 : n < 100 ? 2 : 1)) + suf;
+}
+function trimZeros(s) { return s.includes(".") ? s.replace(/\.?0+$/, "") : s; }
+
+/* Durées : « 1h 10m », « 1h10 », « 70 », « 70m », « 1:10 », « 2j 3h » */
+function parseDuree(txt) {
+  const s = String(txt).trim().toLowerCase().replace(/\s+/g, "");
+  if (!s) return null;
+  let m;
+  if ((m = s.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/))) {
+    return m[3] !== undefined ? (+m[1]) * 60 + (+m[2]) + (+m[3]) / 60 : (+m[1]) * 60 + (+m[2]);
+  }
+  if (/^\d+(?:[.,]\d+)?$/.test(s)) return parseFloat(s.replace(",", "."));
+  const re = /(\d+(?:[.,]\d+)?)(j|d|h|min|mn|m|s)/g;
+  let total = 0, lu = "";
+  while ((m = re.exec(s))) {
+    const n = parseFloat(m[1].replace(",", "."));
+    total += { j: 1440, d: 1440, h: 60, min: 1, mn: 1, m: 1, s: 1 / 60 }[m[2]] * n;
+    lu += m[0];
+  }
+  // « 1h10 » : minutes sans unité après les heures
+  const reste = s.slice(lu.length);
+  if (lu && /^\d+$/.test(reste) && /h$/.test(lu)) { total += +reste; lu += reste; }
+  return lu === s && total > 0 ? total : null;
+}
+
+function formatDuree(min) {
+  if (!isFinite(min)) return "∞";
+  const t = Math.max(0, Math.ceil(min));
+  const j = Math.floor(t / 1440), h = Math.floor((t % 1440) / 60), m = t % 60;
+  const hh = String(h).padStart(2, "0"), mm = String(m).padStart(2, "0");
+  return j ? `${j}d ${hh}h ${mm}m` : `${hh}h ${mm}m`;
+}
+function formatDureeCourte(min) {
+  const t = Math.max(0, Math.round(min));
+  const j = Math.floor(t / 1440), h = Math.floor((t % 1440) / 60), m = t % 60;
+  return [j && j + "d", h && h + "h", (m || (!j && !h)) && m + "m"].filter(Boolean).join(" ");
+}
+
+/* ---------- Heures locales de l'utilisateur ---------- */
+const fmtJour = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
+const fmtHeure = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
+function memeJour(a, b) { return a.toDateString() === b.toDateString(); }
+function formatQuand(date, maintenant = new Date()) {
+  const demain = new Date(maintenant); demain.setDate(demain.getDate() + 1);
+  const jour = memeJour(date, maintenant) ? "today" : memeJour(date, demain) ? "tomorrow" : fmtJour.format(date);
+  return `${jour} at ${fmtHeure.format(date)}`;
+}
+
+/* ---------- Weekend (calculé à l'heure de Paris, affiché en heure locale) ---------- */
+const fmtParis = new Intl.DateTimeFormat("en-US", {
+  timeZone: WEEKEND.fuseau, hourCycle: "h23", weekday: "short",
+  year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric",
+});
+const JOURS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+function partiesParis(date) {
+  const p = Object.fromEntries(fmtParis.formatToParts(date).map(x => [x.type, x.value]));
+  return { an: +p.year, mois: +p.month, jour: +p.day, js: JOURS[p.weekday], h: +p.hour, mn: +p.minute };
+}
+// Décalage UTC de Paris à un instant donné (en minutes)
+function decalageParis(date) {
+  const p = partiesParis(date);
+  const commeUtc = Date.UTC(p.an, p.mois - 1, p.jour, p.h, p.mn);
+  return Math.round((commeUtc - Math.floor(date.getTime() / 60000) * 60000) / 60000);
+}
+// Instant UTC correspondant à une heure murale de Paris
+function depuisParis(an, mois, jour, h) {
+  const approx = Date.UTC(an, mois - 1, jour, h);
+  let t = approx - decalageParis(new Date(approx)) * 60000;
+  t = approx - decalageParis(new Date(t)) * 60000; // second passage pour les changements d'heure
+  return new Date(t);
+}
+// Minutes écoulées depuis le samedi 00:00 (heure de Paris) dans la semaine samedi→vendredi
+function weekendActif(date) {
+  const p = partiesParis(date);
+  const minuteSemaine = ((p.js - WEEKEND.debut.jour + 7) % 7) * 1440 + p.h * 60 + p.mn;
+  const debut = WEEKEND.debut.heure * 60;
+  const fin = ((WEEKEND.fin.jour - WEEKEND.debut.jour + 7) % 7) * 1440 + WEEKEND.fin.heure * 60;
+  return minuteSemaine >= debut && minuteSemaine < fin;
+}
+// Prochaine bascule (début ou fin du weekend) strictement après `date`
+function prochaineBascule(date) {
+  const p = partiesParis(date);
+  const borne = weekendActif(date) ? WEEKEND.fin : WEEKEND.debut;
+  let ecart = (borne.jour - p.js + 7) % 7;
+  for (let essai = 0; essai < 3; essai++, ecart += 7) {
+    const base = new Date(Date.UTC(p.an, p.mois - 1, p.jour + ecart));
+    const t = depuisParis(base.getUTCFullYear(), base.getUTCMonth() + 1, base.getUTCDate(), borne.heure);
+    if (t > date) return t;
+  }
+  return null;
+}
+
+/* ---------- Simulation par segments ----------
+   taux : gain par minute actuel, boosts actifs inclus (modèle « peel-off »).
+   boosts : [{ facteur, minutes, nom }] retirés à leur expiration.
+   weekend : si vrai, le taux est divisé à la fin du weekend et multiplié à son début. */
+function simuler(taux, restant, boosts, weekend, maintenant = new Date()) {
+  const minuteurs = boosts.map(b => ({ ...b }));
+  const chrono = [];
+  let ecoule = 0, wk = weekend && weekendActif(maintenant);
+  let bascule = weekend ? prochaineBascule(maintenant) : null;
+  const finEvt = weekend && FIN_EVENEMENT ? (FIN_EVENEMENT - maintenant) / 60000 : Infinity;
+  let evtFini = !(finEvt > 0) && weekend && FIN_EVENEMENT !== null;
+
+  for (let i = 0; i < 20000; i++) {
+    if (taux <= 0) return { minutes: Infinity, tauxFinal: taux, chrono };
+    let prochain = Infinity, quoi = null;
+    for (const b of minuteurs) if (b.minutes - ecoule < prochain) { prochain = b.minutes - ecoule; quoi = b; }
+    let typeBascule = null;
+    if (bascule && !evtFini) {
+      const dans = (bascule - maintenant) / 60000 - ecoule;
+      if (dans < prochain) { prochain = dans; quoi = null; typeBascule = wk ? "fin" : "debut"; }
+    }
+    if (weekend && !evtFini && finEvt - ecoule < prochain) { prochain = finEvt - ecoule; quoi = null; typeBascule = "evt"; }
+
+    const besoin = restant / taux;
+    if (besoin <= prochain) { ecoule += besoin; return { minutes: ecoule, tauxFinal: taux, chrono, encoreActifs: minuteurs, wkFinal: wk }; }
+
+    restant -= taux * prochain;
+    ecoule += prochain;
+    if (quoi) {
+      taux /= quoi.facteur;
+      minuteurs.splice(minuteurs.indexOf(quoi), 1);
+      chrono.push({ a: ecoule, evt: `${quoi.nom} ends`, taux });
+    } else if (typeBascule === "evt") {
+      taux /= wk ? EVT.weekend : EVT.semaine;
+      evtFini = true;
+      chrono.push({ a: ecoule, evt: "RERELEASE event ends", taux });
+    } else if (typeBascule) {
+      if (wk) { taux /= WEEKEND.facteur; chrono.push({ a: ecoule, evt: `Weekend ends: back to x${EVT.semaine}`, taux }); }
+      else { taux *= WEEKEND.facteur; chrono.push({ a: ecoule, evt: `Weekend starts: x${EVT.weekend}`, taux }); }
+      wk = !wk;
+      bascule = prochaineBascule(new Date(maintenant.getTime() + ecoule * 60000 + 1000));
+    }
+  }
+  return { minutes: Infinity, tauxFinal: taux, chrono };
+}
+
+/* ---------- Interface ---------- */
+const $ = id => document.getElementById(id);
+const CLE = "calc-afs-og-v1";
+const etat = { onglet: "stats", stat: "str", zone: "zone", boosts: { personal: null, server: null } }; // boosts : fin (ms) ou null
+
+function tpmActuel() { return etat.stat === "dur" ? TPM.dur[etat.zone] : TPM[etat.stat]; }
+
+function majTpm() {
+  $("tpm-info").innerHTML = `Ticks per minute: <b>${tpmActuel()}</b>` +
+    ($("champ-on").checked ? ` · champion <b>${TPM_CHAMPION}</b>` : "");
+}
+
+function champValeur(id, { obligatoire = true, positif = true } = {}) {
+  const el = $(id), err = $(id + "-err"), ap = $(id + "-ap");
+  const v = parseVal(el.value);
+  let msg = "";
+  if (v === null) msg = el.value.trim() ? "Unrecognised format (e.g. 5.677B or 5,677B)" : (obligatoire ? "Required" : "");
+  else if (positif && v <= 0) msg = "Must be greater than 0";
+  err.textContent = msg; el.classList.toggle("invalide", !!msg);
+  ap.textContent = "";
+  return msg ? null : v;
+}
+function apercuDirect(id) {
+  const el = $(id), ap = $(id + "-ap");
+  const v = parseVal(el.value);
+  // On montre la lecture faite quand elle n'est pas évidente (suffixe tapé en minuscule, virgule…)
+  ap.textContent = v !== null && el.value.trim() && formatVal(v) !== el.value.trim().replace(/^\+/, "").replace(",", ".").replace(/\s+/g, "") ? "= " + formatVal(v) : "";
+  if (v !== null) { $(id + "-err").textContent = ""; el.classList.remove("invalide"); }
+}
+
+function bindBoost(cle) {
+  const cb = $("b-" + cle), champ = $("b-" + cle + "-t"), fin = $("b-" + cle + "-fin");
+  const maj = () => {
+    champ.disabled = !cb.checked;
+    const t = etat.boosts[cle];
+    fin.textContent = cb.checked && t && t > Date.now() ? `Ends ${formatQuand(new Date(t))}` : "";
+  };
+  cb.addEventListener("change", () => {
+    if (cb.checked) { champ.focus(); lireBoost(cle); } else etat.boosts[cle] = null;
+    maj(); sauver();
+  });
+  champ.addEventListener("input", () => { lireBoost(cle); maj(); sauver(); });
+  return maj;
+}
+function lireBoost(cle) {
+  const m = parseDuree($("b-" + cle + "-t").value);
+  etat.boosts[cle] = m ? Date.now() + m * 60000 : null;
+}
+const majBoost = { personal: bindBoost("personal"), server: bindBoost("server") };
+
+function majBandeau() {
+  const b = $("bandeau-weekend"), maintenant = new Date();
+  const fini = FIN_EVENEMENT && FIN_EVENEMENT <= maintenant;
+  if (fini) { b.hidden = true; return; }
+  const wk = weekendActif(maintenant), bascule = prochaineBascule(maintenant);
+  b.classList.toggle("inactif", !wk);
+  b.textContent = wk
+    ? `RERELEASE event: x${EVT.weekend} this weekend (already in your values), back to x${EVT.semaine} ${formatQuand(bascule)}.`
+    : `RERELEASE event: x${EVT.semaine} now (already in your values), x${EVT.weekend} from ${formatQuand(bascule)}. Applied automatically.`;
+}
+
+function boite(l, v) { return `<div class="boite"><div class="l">${l}</div><div class="v">${v}</div></div>`; }
+function ligneChrono(e, maintenant, unite) {
+  const d = new Date(maintenant.getTime() + e.a * 60000);
+  return `<li><div class="t">${formatQuand(d, maintenant).replace(" at ", "<small>") + "</small>"}</div>` +
+         `<div class="d">${e.evt}<small>in ${formatDureeCourte(e.a)} · ${formatVal(e.taux)}${unite}/min</small></div></li>`;
+}
+function rendu(conteneur, { minutes, actuel, cible, tauxNow, tauxFinal, chrono, boites, unite, maintenant, note }) {
+  const fin = new Date(maintenant.getTime() + minutes * 60000);
+  const pct = Math.max(0, Math.min(100, actuel / cible * 100));
+  const atteint = isFinite(minutes);
+  conteneur.innerHTML =
+    `<h2><span>Result</span></h2>` +
+    `<div class="duree"><div class="libelle">Estimated time</div>` +
+    `<div class="valeur">${atteint ? formatDuree(minutes) : "∞"}</div>` +
+    `<div class="quand">${atteint ? (minutes > 525600 * 50 ? "More than 50 years" : "Goal reached " + formatQuand(fin, maintenant)) : "No gain: goal out of reach"}</div></div>` +
+    `<div class="barre"><div style="width:${pct.toFixed(2)}%"></div></div>` +
+    `<div class="barre-txt"><span>${formatVal(actuel)}</span><span>${pct < 0.1 && pct > 0 ? "<0.1" : pct.toFixed(1)}%</span><span>${formatVal(cible)}</span></div>` +
+    `<div class="boites">${boites.join("")}</div>` +
+    (chrono.length ? `<h3 class="chrono-titre">What changes along the way</h3><ul class="chrono">${chrono.map(e => ligneChrono(e, maintenant, unite)).join("")}</ul>` : "") +
+    (note ? `<p class="note">${note}</p>` : "");
+  conteneur.hidden = false;
+  conteneur.previousElementSibling.hidden = true;
+}
+function defilerVers(el) { if (window.innerWidth < 1100) el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+
+function calculerStats(defiler = true) {
+  const actuel = champValeur("s-actuel", { positif: false });
+  const cible = champValeur("s-cible");
+  const tick = champValeur("s-tick");
+  const champOn = $("champ-on").checked;
+  const champTick = champOn ? champValeur("s-champ") : 0;
+  if (actuel === null || cible === null || tick === null || champTick === null) return;
+  if (cible <= actuel) { $("s-cible-err").textContent = "Goal must be above your current value"; $("s-cible").classList.add("invalide"); return; }
+
+  const maintenant = new Date();
+  const tauxNow = tick * tpmActuel() + champTick * TPM_CHAMPION;
+  const boosts = [];
+  for (const cle of ["personal", "server"]) {
+    if (!$("b-" + cle).checked) continue;
+    const fin = etat.boosts[cle];
+    if (!fin) { $("b-" + cle + "-t").focus(); $("b-" + cle + "-fin").textContent = "Enter the time left (e.g. 1h 10m)"; return; }
+    const reste = (fin - maintenant) / 60000;
+    if (reste > 0) boosts.push({ nom: BOOSTS[cle].nom, facteur: BOOSTS[cle].facteur, minutes: reste });
+    // Boost déjà terminé depuis la saisie : la valeur saisie l'incluait encore, on le retire tout de suite
+    else boosts.push({ nom: BOOSTS[cle].nom, facteur: BOOSTS[cle].facteur, minutes: 0 });
+  }
+  const evtEnCours = !(FIN_EVENEMENT && FIN_EVENEMENT <= maintenant);
+  const r = simuler(tauxNow, cible - actuel, boosts, evtEnCours, maintenant);
+
+  // Taux sans Personal ni Server Boost (l'événement RERELEASE reste inclus, volontairement)
+  let base = tauxNow;
+  for (const b of boosts) base /= b.facteur;
+
+  rendu($("res-stats"), {
+    minutes: r.minutes, actuel, cible, tauxNow, tauxFinal: r.tauxFinal, chrono: r.chrono, maintenant, unite: "",
+    boites: [
+      boite("Gain per minute", formatVal(tauxNow)),
+      boite("Gain per 24 h", formatVal(tauxNow * 1440)),
+      boite("Without boosts", formatVal(base) + "/min"),
+      boite("Remaining", formatVal(cible - actuel)),
+    ],
+  });
+  if (defiler) defilerVers($("res-stats"));
+}
+
+function calculerYens(defiler = true) {
+  const taux = champValeur("y-taux");
+  const actuel = champValeur("y-actuel", { positif: false });
+  const cible = champValeur("y-cible");
+  if (taux === null || actuel === null || cible === null) return;
+  if (cible <= actuel) { $("y-cible-err").textContent = "Goal must be above your current Yen"; $("y-cible").classList.add("invalide"); return; }
+  const maintenant = new Date();
+  const minutes = (cible - actuel) / taux;
+  rendu($("res-yens"), {
+    minutes, actuel, cible, tauxNow: taux, tauxFinal: taux, chrono: [], maintenant, unite: " ¥",
+    boites: [
+      boite("Per hour", formatVal(taux * 60) + " ¥"),
+      boite("Per 24 h", formatVal(taux * 1440) + " ¥"),
+      boite("Remaining", formatVal(cible - actuel) + " ¥"),
+      boite("Progress", (actuel / cible * 100).toFixed(1) + "%"),
+    ],
+  });
+  if (defiler) defilerVers($("res-yens"));
+}
+
+/* ---------- Sauvegarde locale (rien n'est envoyé) ---------- */
+const CHAMPS = ["s-actuel", "s-cible", "s-tick", "s-champ", "y-taux", "y-actuel", "y-cible"];
+function sauver() {
+  const d = { ...etat, valeurs: Object.fromEntries(CHAMPS.map(id => [id, $(id).value])),
+    champOn: $("champ-on").checked,
+    coches: { personal: $("b-personal").checked, server: $("b-server").checked } };
+  try { localStorage.setItem(CLE, JSON.stringify(d)); } catch {}
+}
+function charger() {
+  let d; try { d = JSON.parse(localStorage.getItem(CLE) || "null"); } catch {}
+  if (!d) return;
+  Object.assign(etat, { onglet: d.onglet || "stats", stat: d.stat || "str", zone: d.zone || "zone" });
+  for (const id of CHAMPS) if (d.valeurs && d.valeurs[id] != null) $(id).value = d.valeurs[id];
+  $("champ-on").checked = !!d.champOn;
+  for (const cle of ["personal", "server"]) {
+    const fin = d.boosts && d.boosts[cle];
+    const actif = d.coches && d.coches[cle] && fin && fin > Date.now();
+    $("b-" + cle).checked = !!actif;
+    etat.boosts[cle] = actif ? fin : null;
+    $("b-" + cle + "-t").value = actif ? formatDureeCourte((fin - Date.now()) / 60000) : "";
+  }
+}
+
+/* Remet à jour les minuteurs affichés et le bandeau, puis recalcule si un résultat est affiché */
+function actualiser(recalcul = true) {
+  const maintenant = Date.now();
+  for (const cle of ["personal", "server"]) {
+    const fin = etat.boosts[cle];
+    if ($("b-" + cle).checked && fin) {
+      if (fin <= maintenant) { $("b-" + cle).checked = false; etat.boosts[cle] = null; $("b-" + cle + "-t").value = ""; }
+      else if (document.activeElement !== $("b-" + cle + "-t")) $("b-" + cle + "-t").value = formatDureeCourte((fin - maintenant) / 60000);
+    }
+    majBoost[cle]();
+  }
+  majBandeau();
+  if (recalcul) {
+    if (!$("res-stats").hidden) calculerStats(false);
+    if (!$("res-yens").hidden) calculerYens(false);
+  }
+  sauver();
+}
+
+function choisirOnglet(o) {
+  etat.onglet = o;
+  for (const x of ["stats", "yens"]) {
+    $("tab-" + x).setAttribute("aria-selected", String(x === o));
+    $("panneau-" + x).hidden = x !== o;
+  }
+  sauver();
+}
+function choisirStat(s) {
+  etat.stat = s;
+  for (const b of document.querySelectorAll("#stats button")) b.setAttribute("aria-pressed", String(b.dataset.stat === s));
+  $("zone-dur").hidden = s !== "dur";
+  majTpm(); sauver();
+}
+
+$("tab-stats").addEventListener("click", () => choisirOnglet("stats"));
+$("tab-yens").addEventListener("click", () => choisirOnglet("yens"));
+for (const b of document.querySelectorAll("#stats button")) b.addEventListener("click", () => { choisirStat(b.dataset.stat); masquerRes("stats"); });
+for (const r of document.querySelectorAll('input[name="zone"]')) r.addEventListener("change", () => { etat.zone = r.value; majTpm(); sauver(); masquerRes("stats"); });
+function masquerRes(o) { $("res-" + o).hidden = true; $("vide-" + o).hidden = false; }
+$("champ-on").addEventListener("change", () => { $("champ-bloc").hidden = !$("champ-on").checked; majTpm(); sauver(); });
+for (const id of CHAMPS) $(id).addEventListener("input", () => { apercuDirect(id); sauver(); });
+for (const id of ["s-actuel", "s-cible", "s-tick", "s-champ"]) $(id).addEventListener("keydown", e => { if (e.key === "Enter") calculerStats(); });
+for (const id of ["y-taux", "y-actuel", "y-cible"]) $(id).addEventListener("keydown", e => { if (e.key === "Enter") calculerYens(); });
+$("calc-stats").addEventListener("click", () => calculerStats());
+$("calc-yens").addEventListener("click", () => calculerYens());
+$("actualiser").addEventListener("click", () => {
+  const b = $("actualiser"); b.classList.remove("tourne"); void b.offsetWidth; b.classList.add("tourne");
+  actualiser();
+});
+// F5 / Ctrl+R rechargent la page : la saisie est sauvegardée, rien n'est perdu.
+
+charger();
+document.querySelector(`input[name="zone"][value="${etat.zone}"]`).checked = true;
+$("champ-bloc").hidden = !$("champ-on").checked;
+choisirStat(etat.stat);
+choisirOnglet(etat.onglet);
+actualiser(false);
+setInterval(() => actualiser(false), 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) actualiser(); });
+</script>
+</body>
+</html>
