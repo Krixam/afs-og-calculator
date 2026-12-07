@@ -329,25 +329,34 @@ const FIN_EVENEMENT = null; // Date à renseigner quand elle sera connue, ex. ne
 const NOMS_STATS = { str: "Strength", dur: "Durability", cha: "Chakra", swd: "Sword" };
 
 /* ---------- Nombres du jeu ---------- */
-const SUFFIXES = ["K", "M", "B", "T", "QD", "QN", "SX", "SP", "OC", "N", "DE", "UD", "DD"];
+// Écriture du jeu, dans l'ordre (chaque suffixe vaut 1000 fois le précédent)
+const SUFFIXES = ["K", "M", "B", "T", "QD", "QN", "SX", "SP", "OC", "N", "DE", "UD", "DD",
+                  "Ttd", "Qdd", "Qnd", "Sxd", "Spd", "Ocd", "Nod", "Vg", "Uvg", "Dvg"];
 const MULT = Object.fromEntries(SUFFIXES.map((s, i) => [s, 10 ** (3 * (i + 1))]));
-const RE_VAL = new RegExp("^(\\d+(?:\\.\\d+)?)(" + SUFFIXES.join("|") + ")?$");
+// Lecture insensible à la casse : « ttd », « TTD » et « Ttd » se valent
+const MULT_SAISIE = Object.fromEntries(SUFFIXES.map(s => [s.toUpperCase(), MULT[s]]));
+const RE_VAL = new RegExp("^(\\d+(?:\\.\\d+)?)(" +
+  Object.keys(MULT_SAISIE).sort((a, b) => b.length - a.length).join("|") + ")?$");
 
 function parseVal(txt) {
   const s = String(txt).trim().toUpperCase().replace(/\s+/g, "").replace(/^\+/, "").replace(",", ".");
   if (!s) return null;
   const m = s.match(RE_VAL);
   if (!m) return null;
-  return parseFloat(m[1]) * (m[2] ? MULT[m[2]] : 1);
+  return parseFloat(m[1]) * (m[2] ? MULT_SAISIE[m[2]] : 1);
 }
 
 function formatVal(v) {
   if (!isFinite(v)) return "∞";
   if (v < 1000) return trimZeros(v.toFixed(v < 10 ? 2 : v < 100 ? 1 : 0));
-  let suf = SUFFIXES[0];
-  for (const s of SUFFIXES) if (v >= MULT[s]) suf = s;
-  const n = v / MULT[suf];
-  return trimZeros(n.toFixed(n < 10 ? 3 : n < 100 ? 2 : 1)) + suf;
+  // Tolérance : 1000 × 1e39 donne 9.99…e41 en virgule flottante
+  let i = 0;
+  SUFFIXES.forEach((s, k) => { if (v >= MULT[s] * (1 - 1e-9)) i = k; });
+  let n = v / MULT[SUFFIXES[i]];
+  let txt = n.toFixed(n < 10 ? 3 : n < 100 ? 2 : 1);
+  // 999.96 s'arrondit à « 1000.0 » : passer au suffixe suivant
+  if (parseFloat(txt) >= 1000 && i < SUFFIXES.length - 1) { i++; n = v / MULT[SUFFIXES[i]]; txt = n.toFixed(3); }
+  return trimZeros(txt) + SUFFIXES[i];
 }
 function trimZeros(s) { return s.includes(".") ? s.replace(/\.?0+$/, "") : s; }
 
