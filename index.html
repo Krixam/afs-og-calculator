@@ -175,7 +175,9 @@
     .panneau > .sortie { grid-column: 2; grid-row: 1; position: sticky; top: 14px; }
   }
   @media (max-width: 1099px) { .sortie .vide { display: none; } }
-  footer { text-align: center; color: #6d6b67; font-size: 12px; margin-top: 18px; }
+  footer { text-align: center; color: #6d6b67; font-size: 12px; margin-top: 18px; line-height: 1.7; }
+  footer .credit { font: italic 600 14px var(--titre); letter-spacing: .06em; color: var(--doux); }
+  footer .credit b { color: var(--or); font-weight: 700; }
 
   @media (max-width: 420px) {
     body { font-size: 14.5px; padding-left: 10px; padding-right: 10px; }
@@ -306,7 +308,7 @@
    </div>
   </section>
 
-  <footer>Unofficial fan tool · times shown in your time zone</footer>
+  <footer><span class="credit">Made by <b>Krixam</b></span><br>Unofficial fan tool · times shown in your time zone</footer>
 </div>
 
 <script>
